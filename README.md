@@ -38,24 +38,35 @@
 
 ---
 
-## 为什么 AI Agent 需要这套东西？
+## 为什么和普通「AI 算命 / 六爻 Prompt」完全不一样？
 
-大多数「AI 算命/六爻 Prompt」之所以翻车，核心病灶只有三个：**大模型自己心算干支容易幻觉、固定时刻梅花起卦会锁死卦象、不同流派硬揉成一句和稀泥结论**。
+大多数 AI 玄学 Prompt 看起来能聊，一落到真实排盘就会翻车。本仓库把 **4 个最致命的工程坑** 直接写死进确定性工具和校验闸门里：
 
-本仓库把整套流程工程化拆解为可直接被 AI Agent 发现、调用与审计的 6 个 Skill：
+| 常见 AI 算命翻车现场 | `liuyao-dualring-skills`（本仓库的工程解法） |
+| :--- | :--- |
+| **大模型自己心算干支/旬空/四化**，表面像模像样，其实全错 | **`hour-facts.cjs` 单一事实源**：一次性算出农历、四柱、四层空亡、神煞、**12 次逐时辰奇门九宫盘**与紫微流时四化；AI 只许照抄，交付前可用 `--audit --strict` 机械断言审计 |
+| **照抄排盘库 `isKongWang` 误判不落空**（很多引擎只标**日空**，漏掉**时空**） | 工具强制分离 **整宫空（日空＋时空）** 与 **支空减力（月空/年空）**，并在输出里直接标明旬换班边界 |
+| **定时任务用「梅花时间起卦」，64 卦缩水成 8 卦**（上下卦差恒等于时支数） | **`qigua.mjs` 默认采用确定性种子三枚铜钱摇卦**（`<日期>\|<问题>`），遍历全部 64 卦、可复现可审计，并原生支持约 17.8% 的**静卦**（`bian: null`） |
+| **把互相打架的四派结论和稀泥揉成一句废话** | 详情面板原生保留独立 `views: [{ s, st, t }]`（八字/紫微/奇门/六爻），分歧格自动标黄并单列裁决依据（见上方分歧截图） |
 
-1. **算与写彻底分离（零干支幻觉）**
-   - `hour-facts.cjs` 作为唯一事实源，一次性输出农历、四柱、日/时/月/年四层空亡、神煞、**12 个时辰各自重排的奇门九宫盘**、紫微流时四化→本命落宫。
-   - **禁止 AI 心算推导**，交付前可用 `hour-facts.cjs --audit <data.js> --strict` 对生成文案做机械断言审计。
-2. **修掉两个高频排盘坑**
-   - **空亡陷阱**：排盘引擎每宫的 `isKongWang` 通常只标**日空**，时空藏在 `hourKong` 中；本工具明确区分「整宫空（日空＋时空）」与「支空减力（月空/年空）」。
-   - **起卦退化陷阱**：`qigua.mjs` 默认用**确定性种子的三枚铜钱摇卦**（种子 `<日期>|<问题>`），遍历全部 64 卦并正确处理约 17.8% 的**静卦**（`bian: null`）。相比之下，梅花时间起卦在固定时刻下上下卦差恒定，64 卦中只剩 8 个可达。
-3. **四派各自说话，允许互相矛盾**
-   - 右侧详情面板原生支持 `views: [{ s, st, t }]`（八字 / 紫微 / 奇门 / 六爻），分歧格自动标黄并单列裁决依据（例如奇门管方位气场、紫微管底层忌讳、六爻管当刻事态）。
-4. **人话输出与审查层（`mingli-renhua`）**
-   - 把晦涩术语翻译成自然克制的口语解读，附带多角色自审规范（`references/auditors.md`），防止堆砌免责与 AI 腔。
-5. **一屏自适应、零构建 SVG 双环 UI**
-   - 桌面端一屏控制台（零滚动条，详情字号 JS 二分自适应），移动端自动切简版标签＋可升降抽屉，内置浅色/深色主题自适应与静默指南针跟手（仅 HTTPS 手机浏览器生效，桌面与 `file://` 静默回退正北）。
+---
+
+## 给 AI Agent 的能力说明书（For AI Agents）
+
+- **什么时候调用本套件**：
+  - 用户要求「起一卦六爻并给出具体可执行的出行/行事建议」→ 组合 `qigua.mjs` + `liuyao-jiepan`
+  - 用户要求「用八字/紫微/奇门/六爻同时交叉验证一件事或本命格局」→ 走 `wenshi-hecan` 或 `mingli-jiepan`
+  - 用户要求「生成一张能点、能看深浅色、能手机打开的双环交互盘」→ 跑 `hour-facts.cjs` → 写数据 JS → `build-panel.mjs --check`
+- **双层自动校验闸门**：
+  1. **事实闸门**：`node skills/meiri-suangua/tools/hour-facts.cjs --audit <data.js> --strict`（校验空宫、门名、紫微四化、农历、卦象 `dyn` 与 `lines` 差异位）
+  2. **几何与结构闸门**：`node skills/meiri-suangua/tools/check-panel.mjs <output.html>`（校验全部 68 行环内文字角点容身与圆心不溢出）
+- **`qigua.mjs` 真实输出片段示例**：
+  ```json
+  {
+    "起卦": { "日期": "2026-10-01", "方法": "三枚铜钱摇卦（六次 6/7/8/9）", "种子": "2026-10-01|今日综合" },
+    "卦": { "本卦": { "name": "火风鼎", "lines": "011101", "note": "离上巽下", "gong": "离", "element": "火" } }
+  }
+  ```
 
 ---
 
@@ -128,8 +139,18 @@ cp examples/natal.example.json skills/meiri-suangua/config/natal.json
 
 ---
 
-## 相关开源项目
+## 相关开源矩阵（Foreverwonder AI Agent Open-Source Suite）
 
+| 仓库 | 解决的核心痛点 |
+| :--- | :--- |
+| **`liuyao-dualring-skills`**（本仓库） | 多流派六爻与四派合参 Agent 技能套件 ＋ 零依赖交互双环 SVG 看板（6 张实渲染图） |
+| [`bili-dl-oss`](https://github.com/Foreverwonder/bili-dl-oss) | Python 净室复刻 B 站视频与字幕下载 CLI ＋ Agent Skill（194 例离线测试） |
+| [`ai-finance-digest-skill`](https://github.com/Foreverwonder/ai-finance-digest-skill) | 零 API Key 全球财经与 AI 要闻抓取、双语客观标注与卡片式 HTML 摘要 Skill |
+| [`livestream-to-markdown-skill`](https://github.com/Foreverwonder/livestream-to-markdown-skill) | 2–6 小时多人直播/播客转逐人结构化 Markdown Skill ＋ Whisper 漏窗补转工具 |
+| [`style-distill-kit`](https://github.com/Foreverwonder/style-distill-kit) | 改稿对照风格蒸馏、L3 零编造槽位、可配置 Linter 与零泄漏 A/B 双盲评测框架 |
+| [`akshare-quant-oss`](https://github.com/Foreverwonder/akshare-quant-oss) | AKShare A 股量化选股、回测、风控与模拟盘框架 ＋ Agent Skill |
+
+### 同生态命理开源项目
 - [Foreverwonder/wupai-mingli](https://github.com/Foreverwonder/wupai-mingli)：五派合参 Agent Skill（在四派基础上加入大六壬与钦天四化）
 - [Foreverwonder/dualring-365](https://github.com/Foreverwonder/dualring-365)：365 天全年离线双环择时盘生成流水线（不含六爻）
 - [Foreverwonder/liuyao-douyin-video](https://github.com/Foreverwonder/liuyao-douyin-video)：新中式六爻竖屏解说视频自动化制作模板
