@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Personal natal profiles (NEVER commit real birth data)
+config/natal.json
+**/natal.json
+*.natal.json
+my-profile*
+
+# Local runtime artifacts & scratch outputs
+out/
+feishu-state.json
+feishu-site/
+*.local.*
+*.log
+*.lock
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

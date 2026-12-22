@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="GIIc2REtRaB6yLQ4OsEXdN">
+<head data-page-node-id="JCEJHFwJ1vjPYwdK3nbgjl">
+<meta charset="utf-8" data-page-node-id="LK4vG6V6PnCbdaijQt0SLv">
+<meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="rS72Tv28ITPAbHoMYBOiIv">
+<title>每日算卦 · 交互式方位盘</title>
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f6f5f1; --bg3:#fbfaf7;
+  --tx:#1a1a1a; --tx2:#6b6b68; --tx3:#9a9a96;
+  --bd:rgba(0,0,0,.12); --bd2:rgba(0,0,0,.22);
+  --ok:#3B6D11; --okbg:#EAF3DE;
+  --good:#0F6E56; --goodbg:#E1F5EE;
+  --warn:#854F0B; --warnbg:#FAEEDA;
+  --bad:#A32D2D; --badbg:#FCEBEB;
+  --gray:#5F5E5A; --graybg:#F1EFE8;
+  --radius:12px;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1c1c1b; --bg2:#272725; --bg3:#232322;
+    --tx:#ececea; --tx2:#a8a8a4; --tx3:#7d7d79;
+    --bd:rgba(255,255,255,.14); --bd2:rgba(255,255,255,.24);
+    --okbg:#20301a; --goodbg:#16302a; --warnbg:#33270f; --badbg:#331a1a; --graybg:#262624;
+    --ok:#97C459; --good:#5DCAA5; --warn:#EF9F27; --bad:#F09595; --gray:#B4B2A9;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 20px 44px;background:var(--bg);color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin:0 0 6px;letter-spacing:.2px}
+.sub{font-size:13px;line-height:1.7;color:var(--tx2);margin:0 0 20px}
+.sub b{font-weight:500;color:var(--tx)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--bg3);border:.5px solid var(--bd);border-radius:var(--radius)}
+.compass{padding:10px 4px 4px}
+svg{display:block;width:100%;height:auto}
+.sector{cursor:pointer;transition:fill-opacity .14s ease,stroke-width .14s ease}
+.sector:hover{fill-opacity:.32;stroke-width:1.6}
+.sector.active{fill-opacity:.34;stroke-width:1.8}
+.sector.dim{fill-opacity:.05}
+.hublink{cursor:pointer}
+.hublink:hover circle{stroke-width:1.4}
+.hint{font-size:12px;color:var(--tx3);text-align:center;padding:2px 12px 12px}
+aside{position:sticky;top:20px;padding:18px 20px 20px;min-height:420px}
+.pname{font-size:19px;font-weight:500;margin:0 0 2px}
+.pmeta{font-size:12px;color:var(--tx2);margin:0 0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;margin-bottom:10px}
+.verdict{font-size:13.5px;line-height:1.72;margin:0 0 16px;color:var(--tx)}
+.sec{margin-bottom:14px}
+.sec h3{font-size:12.5px;font-weight:500;margin:0 0 6px;color:var(--tx2);letter-spacing:.3px}
+ul{margin:0;padding:0;list-style:none}
+li{font-size:13px;line-height:1.62;padding-left:14px;position:relative;margin-bottom:3px;color:var(--tx)}
+li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:1px}
+li.g::before{background:var(--good)}
+li.b::before{background:var(--bad)}
+li.n::before{background:var(--tx3)}
+.evi{font-size:12px;line-height:1.7;color:var(--tx2);background:var(--bg2);border-radius:8px;padding:9px 11px}
+.evi div{margin-bottom:2px}
+.evi div:last-child{margin:0}
+.tl{margin-top:22px}
+.tl h2{font-size:14px;font-weight:500;margin:0 0 10px}
+.tlgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+@media (max-width:700px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tlcard{border:.5px solid var(--bd);border-radius:10px;padding:10px 11px;cursor:pointer;background:var(--bg3);transition:border-color .14s,transform .14s}
+.tlcard:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.tlcard.active{border-color:var(--bd2);border-width:1.5px}
+.tltime{font-size:13px;font-weight:500;margin-bottom:2px}
+.tlword{font-size:12.5px;font-weight:500;margin-bottom:5px}
+.tlnote{font-size:11.5px;line-height:1.55;color:var(--tx2)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--tx2);margin-top:20px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+footer{font-size:12px;color:var(--tx3);margin-top:22px;line-height:1.7}
+</style>
+</head>
+<body data-page-node-id="faSqAdofjH8aWiEy5V7i4O">
+<div class="wrap" data-page-node-id="BtbWdf1mXHTI9SKDzSnYHl">
+  <h1 id="h1" data-page-node-id="H4VnZguB8uC0SkR7iHP0Yo"></h1>
+  <p class="sub" id="sub" data-page-node-id="NLKqzwCXPUFtEZgAdWATZr"></p>
+
+  <div class="layout" data-page-node-id="uzHGo8dQ7tYOoJIdnO960P">
+    <div class="card compass" data-page-node-id="7ZxA36VREmoyFKNxrqqmKk">
+      <svg viewBox="0 0 680 652" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="VWKZoKDSMS5TjjW2sj0Cur">
+        <title id="svgtitle"></title>
+        <desc id="svgdesc" data-page-node-id="gUW4U9Ip9ponATVnSQlTL7">八方方位盘，点击每个扇区查看适宜与不适宜做什么。</desc>
+        <g stroke-width="0.5" id="sectors" data-page-node-id="Rc66ogbqYfTw1iHxFmy8S1"></g>
+        <circle cx="340" cy="400" r="232" fill="none" stroke="var(--bd2)" stroke-width="0.5" data-page-node-id="kLUGJLvVkC8zSwmWjt9yB5"/>
+        <circle class="hublink" id="hubcircle" cx="340" cy="400" r="88" fill="var(--bg2)" stroke="var(--bd2)" stroke-width="0.5" data-page-node-id="NBBKOkBNgLpTXCVyX7yhFV"/>
+        <g id="labels" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)" pointer-events="none" data-page-node-id="drJQJqUc273s1st4T0N6f7"></g>
+        <g id="hubtext" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)" pointer-events="none" data-page-node-id="gxLbLKPT5113tIm2vYo5vQ"></g>
+      </svg>
+      <div class="hint" data-page-node-id="ar5vDlLwotvDbXgi4T4u91">移到扇区上看详情　·　点一下钉住</div>
+    </div>
+
+    <aside class="card" id="panel" data-page-node-id="yCt4iOXIvkJvj69GHVeaXd"></aside>
+  </div>
+
+  <section class="tl" data-page-node-id="oH6pww8DEDJSEadqyHxfMd">
+    <h2 id="tlhead" data-page-node-id="YQAI5lK3DwdwJX2FIT55w0">动身时辰 · 三派合参（六爻 / 奇门 / 紫微流时）</h2>
+    <div class="tlgrid" id="tlgrid" data-page-node-id="Cpa8gMiiDBhCOJkQoGHkdQ"></div>
+  </section>
+
+  <div class="legend" data-page-node-id="SK3nD1bVj6SPHLLZXwcQ0g">
+    <span data-page-node-id="cUMUelhkG8tp1BERrNu2jL"><i class="dot" style="background:#639922" data-page-node-id="WztAwRLOHMJdldpEcIf3LQ"></i>首选定</span>
+    <span data-page-node-id="djw17roFxkaFLRpIZvc3vp"><i class="dot" style="background:#1D9E75" data-page-node-id="8wiSiETQoeDb2znFb9nvtF"></i>次选 / 宜</span>
+    <span data-page-node-id="akpSLcGpkHGBbO7hskjuI9"><i class="dot" style="background:#BA7517" data-page-node-id="pm7yHEVcV5mSFmdQVFlRFG"></i>留意（分歧降级）</span>
+    <span data-page-node-id="zWToYFp2EjN3Ya3hsSCGaY"><i class="dot" style="background:#E24B4A" data-page-node-id="wnKsCL7OgPKfQMrkjVxTgN"></i>慎行 / 忌</span>
+    <span data-page-node-id="oh73tKaDnDQIFuTF5EPujG"><i class="dot" style="background:#888780" data-page-node-id="BwJK0CwB2aeQUTNjF9fVEX"></i>落空 / 平淡</span>
+  </div>
+
+  <footer data-page-node-id="Q9P4phly8FCH2YhJEw3ZU6">配色含义：绿＝多派一致看好；青＝可用但需低调；黄＝两派打架、降级处理；红＝是非与口舌方向；灰＝落旬空或无明显信号。<br data-page-node-id="y3ljUYfeVBzCvcomw35MPE">传统文化民俗参考，不构成现实决策依据。</footer>
+</div>
+
+<script>
+/* =======================================================================
+   ██  每日算卦 · 交互式方位盘  ██
+   用法：整份文件照抄，只改下面【数据区】里的 CHART / SECTORS / TIME。
+   几何、交互、配色语义全部固定，不要动。规范见 references/panel-spec.md
+   ======================================================================= */
+
+/* ===================== 数据区：START（每次只改这一段） ===================== */
+
+var CHART = {
+  date: "2026-09-10",                       // 公历
+  weekday: "周四",
+  question: "出行",                          // 盘的主题（出行 / 财运 / 感情…）
+  hexagram: "水风井 → 风水涣",                // 本卦 → 变卦
+  pillars: "丙午年 丁酉月 丁亥日 丙午时",      // 四柱（摆盘用）
+  pillarsShort: "丙午年 丁酉月 丁亥日",        // 圆心第二行
+  hourPillar: "丙午时",                       // 圆心第三行（占测时辰）
+  kong: "日空午未、时空寅卯、月空辰巳",        // 旬空备注
+  verdictLine: "能出去 · 短途 · 低调",         // 圆心一句话总纲
+  bestWindow: "15–17 点动身最顺",              // 圆心最顺窗口（强调色）
+  timeBandTitle: "动身时辰 · 三派合参（六爻 / 奇门 / 紫微流时）"
+};
+
+/* 八个方位。tone 决定配色与填充浓度：
+   ok=首选(#639922,0.16) good=次选(#1D9E75,0.12) warn=留意(#BA7517,0.12)
+   bad=慎行(#E24B4A,0.10) gray=落空/平淡(#888780,0.10，若填 ring:0.06 则更淡)
+   label = 写在圆里的 4 行（每行 ≤9 汉字）
+   detail = 悬浮/点击后右侧面板的七块内容                                */
+
+var SECTORS = {
+  NW: {
+    tone:"ok",
+    label:["西北 · 戌亥", "首选 · 生门九地", "世爻本气在戌", "办正事 · 忌家宅"],
+    detail:{
+      name:"西北 · 戌亥 · 乾", meta:"卦象：乾　|　评级：首选（今日最强）", tag:"首选定",
+      verdict:"今天信号最齐的一格——奇门的生门、九地、奇仪相佐全落乾宫，六爻的世爻本气也在戌。两派指的是同一个地方。要办正事，就看这一格。",
+      good:["见熟人、见老关系、把断了的线接一下","谈私事、对接事情、说开一件事","签口头约定、达成默契（不是正式合同）","一个人出去办有目的的私事","走远一点的长途，别的方向更不适合","那种需要稳、需要底气的场合"],
+      bad:["搬家、装修、看房、租房退房","动家里的钱、家里的资源","替家里人做决定、传家里的话","拿家里的东西去换人情","任何跟房产、家宅有关的手续"],
+      time:"19–21 点（戌时，世爻当值，状态最足）；其次是 15–17 点",
+      place:"安静能说话的地方——茶室、小馆子、熟人自己的地盘、办事机构",
+      warn:"廉贞化忌三重压在田宅宫，也落在“戌”这个字上。方向对，但别牵扯家宅资源。",
+      evi:["奇门：生门 ＋ 奇仪相佐 ＋ 九地，全落乾宫","六爻：世爻妻财戊戌，本气就在戌","紫微：廉贞化忌三压田宅宫（同为戌）"]
+    }
+  },
+  SE: {
+    tone:"good",
+    label:["东南 · 辰巳", "次选 · 天喜驿马", "奇门 太阴死门", "可去 · 别声张"],
+    detail:{
+      name:"东南 · 辰巳 · 巽", meta:"卦象：巽　|　评级：次选（可用，需低调）", tag:"次选",
+      verdict:"天喜、驿马、卦身三样都堆在这一格，是今天第二顺的方向。但奇门同宫给了太阴和死门——太阴是“要暗着来”，死门是“要收着”。所以不是不能去，是去可以、别声张。",
+      good:["出门走动、逛一逛、透透气","看展、赶集、凑不吵的热闹","顺路办点小事","见喜事——聚会、饭局、有人请客","去那种“要走一段路才到”的地方"],
+      bad:["提前到处宣告、发朋友圈预告","当成“必须办成”的正事来办","签正式合同、盖章、递材料","要一个明确答复","拉一大队人一起去"],
+      time:"15–17 点（申时）最顺，别拖到 17 点以后",
+      place:"能走动、有生气但不喧哗的——公园、江边、市集、展览",
+      warn:"人气是有的，但气要收着。适合“顺其自然地碰一碰”，不适合“专门去办成”。",
+      evi:["六爻：天喜在辰 ＋ 驿马在巳 ＋ 卦身也在辰","奇门：驿马在巳、奇仪相佐，但太阴＋死门同宫","紫微：流时吉化未落此方"]
+    }
+  },
+  N: {
+    tone:"warn",
+    label:["正北 · 子", "留意 · 桃花青龙", "奇门 伤门玄武", "有苗头 · 氛围暗"],
+    detail:{
+      name:"正北 · 子 · 坎", meta:"卦象：坎　|　评级：留意（两派打架，降级）", tag:"留意",
+      verdict:"今天最明显的分歧就在这。六爻说这儿是桃花位、上爻青龙发动，人缘和消息都活；奇门说坎宫是伤门配玄武，暗、还带损。我不硬把两派捏在一起——降级处理：有人缘的苗头，但氛围偏暗。",
+      good:["认识新的人、加个微信","浅聊、听听消息、探探口风","白天去、挑人多且明亮的地方","当个“顺路看看”的去处"],
+      bad:["交底、把底牌亮出来","掏钱、借钱出去、投钱进去","晚上单独去","指望今天就有结果","跟人有金钱上的往来"],
+      time:"15–17 点去，别晚去",
+      place:"人多但明亮的地方（商场、热闹街区），别往偏的、暗的走",
+      warn:"热闹里可能有暗礁——别抱大期待，也留意别被人占了便宜。",
+      evi:["六爻：桃花星在子 ＋ 上爻青龙父母戊子发动（主喜庆、消息）","奇门：坎宫伤门 ＋ 玄武（暗昧、失损）","两派指向相反，按“降级”处理"]
+    }
+  },
+  W: {
+    tone:"bad",
+    label:["正西 · 酉", "慎行 · 官鬼发动", "酉戌害世刑格", "口舌是非 · 宜静"],
+    detail:{
+      name:"正西 · 酉 · 兑", meta:"卦象：兑　|　评级：慎行（有一个小例外）", tag:"慎行",
+      verdict:"官鬼辛酉在这一带动，还带着腾蛇、跟你的世爻戌相害，奇门这一宫又见刑格——是非口舌基本从这边来。但有个例外：酉也是今天的文昌位，你要是就去那儿安安静静写字看书，反而合气。",
+      good:["（例外）一个人安静地写字、看书、处理文书","就是要清静、不想被人打扰的时候"],
+      bad:["谈正事、见领导、进单位","递材料、走流程、要批复","谈判、讲价、争对错","赴热闹的局、去人多嘴杂的场合","跟人正面交锋"],
+      time:"尤其避开 17–19 点（酉时，官鬼当值）",
+      place:"安静的书店、图书馆，或者干脆待在家里写东西",
+      warn:"热闹场合千万别去这一边；文事、静的事可以去。",
+      evi:["六爻：官鬼辛酉发动 ＋ 酉戌害世 ＋ 腾蛇（纠缠）","奇门：兑宫刑格","八字：酉是正官——“本质需要，但不是今天的时机”"]
+    }
+  },
+  E: {
+    tone:"bad",
+    label:["正东 · 卯", "慎行 · 刑格景门", "卯落时空亡", "是非气 · 绕开走"],
+    detail:{
+      name:"正东 · 卯 · 震", meta:"卦象：震　|　评级：慎行", tag:"慎行",
+      verdict:"奇门这一宫见刑格，配景门（主文书虚火），再加上卯本身落在时空亡上——看着热闹，实际容易生是非、白费劲。今天不主动往这边去。",
+      good:["真要路过，快进快出，别停留"],
+      bad:["办正事、见合作方","争辩、讲道理、讨说法","正式场合露脸","约不熟的人在这一带谈事"],
+      time:"全天不推荐主动前往",
+      place:"没有特别合适的场所类型",
+      warn:"刑格＋景门＋落空，最典型的“看着有戏、其实空转”。",
+      evi:["奇门：震宫刑格 ＋ 景门 ＋ 六合","时空在寅卯，卯落空亡","六爻此方无吉神煞支撑"]
+    }
+  },
+  S: {
+    tone:"gray",
+    label:["正南 · 午", "落空 · 日禄空亡", "奇门离宫空亡", "看着好 · 走过去空"],
+    detail:{
+      name:"正南 · 午 · 离", meta:"卦象：离　|　评级：落空（别抱期望）", tag:"落空",
+      verdict:"看着最漂亮、其实是空的。午是今天的旬空，日禄也正好落在午上——等于“禄空”。奇门离宫空亡，还带惊门。白跑一趟的概率，这一格最大。",
+      good:["纯粹散心、没目的的走走"],
+      bad:["办任何“要结果”的事","约会定关系、表白、摊牌","谈钱、收款、催账","求答复、等消息","专门为一件正事跑一趟"],
+      time:"11–15 点（午、未）尤其别从这儿动身",
+      place:"没有适合办事的场所；散步也要说清楚“就是散步”",
+      warn:"看着是好事，走过去是空的。“禄空”最典型的味道就是——好处在那儿，但你拿不到。",
+      evi:["六爻：日空午未；日禄也在午（禄空）","奇门：离宫空亡 ＋ 惊门（惊恐、虚惊）","紫微：此方无吉化落宫"]
+    }
+  },
+  SW: {
+    tone:"gray",
+    label:["西南 · 未申", "落空 · 未落旬空", "开门落空宫", "有路 · 走过去空"],
+    detail:{
+      name:"西南 · 未申 · 坤", meta:"卦象：坤　|　评级：落空", tag:"落空",
+      verdict:"未落今天的旬空，奇门坤宫虽然落着值符和开门，但整宫是空亡状态。翻译过来就是——有路，是条空路。顺路经过没问题，专门跑一趟不值。",
+      good:["顺路经过、路过一下"],
+      bad:["专门跑一趟办事","找人、办手续、跑部门","指望那边有收获"],
+      time:"13–15 点（未时）为忌",
+      place:"没有适合专程前往的场所",
+      warn:"开门主通路，可它落在空宫上——门开着，但后面没东西。",
+      evi:["六爻：日空午未，未落空","奇门：坤宫空亡，开门落空（值符虽在此，但空）","“有路无货”"]
+    }
+  },
+  NE: {
+    tone:"gray", ring:0.06,
+    label:["东北 · 丑寅", "平淡 · 杜门白虎", "寅落时空亡", "无信号 · 别硬走"],
+    detail:{
+      name:"东北 · 丑寅 · 艮", meta:"卦象：艮　|　评级：平淡（没信号）", tag:"平淡",
+      verdict:"这一格今天没什么信号。奇门艮宫是杜门（闭塞）配白虎（急、冲），寅本身又落在时空亡上。三样加起来就是：没信号，也不用去探。",
+      good:["没什么忌讳，随意就好"],
+      bad:["主动往那边找机会","把今天的事押在这个方向"],
+      time:"寅时落空，别挑凌晨往那边走",
+      place:"没有特别推荐或特别避讳的",
+      warn:"平淡也是一种信息——今天那边不值得花力气。",
+      evi:["奇门：艮宫杜门 ＋ 白虎（急、冲）＋ 反吟","时空在寅卯，寅落空亡","无吉神煞、无吉门"]
+    }
+  }
+};
+
+/* 圆心点击后右侧面板显示的「盘面总纲」 */
+var HUB = {
+  tone:"ok",
+  detail:{
+    name:"盘面总纲",
+    meta:"2026-09-10 周四 · 农历七月廿九 · 丙午年 丁酉月 丁亥日 丙午时",
+    tag:"总纲",
+    verdict:"能出去，但不是让你撒开腿跑的日子——是“短途、带着事、挑方向走”的日子。本卦是井（守），变卦是涣（散），身上有往外走的劲，但格局不大。近处走走、办点事、见个人，很应；拉箱子跑长途，就有点逆着卦意了。",
+    good:["短途、有目的、低调的走动","见人、办事、透气","顺着自己的天性去说话、去表现——今天食伤四透，是你最想表达的一天"],
+    bad:["远行、办正事、要结果","递材料、谈判、跟单位打交道（伤官见官）","把行程排太死——今天全盘反吟，事情容易来回变卦"],
+    time:"15–17 点（申时）三派一致看好；晚上 19–21 点（戌时）也好",
+    place:"有吃有喝、热闹又能沾点水的地方最合；但适合小圈子、私下的约，别搞太张扬的局",
+    warn:"丁壬相合——容易被别的人、别的事缠住，走不干脆；巨门化忌压迁移宫，出门带口舌。",
+    evi:["六爻：妻财持世（你带着东西出去）；应爻父母临日建（去的那头是通的）；动爻官鬼带腾蛇（有小是非，化子孙回头克，有惊无险）","奇门：今日全盘反吟，你本命是伏吟——本命守、当日动，这就是“想出去又挪不动”的来历","紫微：大限落夫妻宫，流日天机化科落夫妻宫、天同化禄落迁移宫——感情线是活的；但巨门化忌同宫压着，只到“起头”那一环","桃花：两个变爻（卯、午）全空——是苗头级，不是结果级"]
+  }
+};
+
+/* 时辰带：建议 5 格，按时间从早到晚。tone 同上（ok/good/warn/bad/gray） */
+var TIME = [
+  { key:"wu",  time:"11–13 · 午", word:"空 · 先坐着", tone:"gray", take:"日空午未，午时正落在空上；奇门离宫空亡还带惊门；紫微流时廉贞化忌压田宅宫。三派一致：这个点别动身。" },
+  { key:"wei", time:"13–15 · 未", word:"空 · 带口舌", tone:"gray", take:"还是空（日空午未）。紫微流时丁未把巨门化忌压在迁移宫——这个点出门是带着口舌走的，尤其别约人谈事。" },
+  { key:"shen",time:"15–17 · 申", word:"最佳窗口",   tone:"ok",   take:"今天最好的口子。六爻：申金生应爻的父母水，车和路都顺。紫微流时：戊申，贪狼化禄落仆役宫（人脉得禄）、太阴化权落官禄宫（办事有主导权）。八字：戊申是偏财七杀，正是你喜的。三派同向。" },
+  { key:"you", time:"17–19 · 酉", word:"忌 · 是非",   tone:"bad",  take:"三派一起看淡。六爻：官鬼辛酉当值、又害世爻。紫微流时：己酉，文曲化忌落父母宫（文书、消息）。八字虽为财官，但被前两者压过——典型的“本质喜、此刻忌”。" },
+  { key:"hai", time:"19–21 · 戌", word:"宜约人",      tone:"good", take:"六爻：世爻当值，你状态最旺、最像你自己。紫微流时：太阳化禄落财帛宫——正好是你的身宫，自己最舒坦还带点财气。晚上要出门、要见人，挑这个点。" }
+];
+
+/* ===================== 数据区：END ===================== */
+
+
+/* ===================== 以下为固定几何与交互，不要改动 ===================== */
+
+/* 扇区路径（固定坐标：圆心 340,400；外半径 232、内半径 88；每瓣 45°） */
+var GEO = {
+  paths:{
+    E :"M554.3 311.2A232 232 0 0 1 554.3 488.8L421.3 433.7A88 88 0 0 0 421.3 366.3Z",
+    SE:"M554.3 488.8A232 232 0 0 1 428.8 614.3L373.7 481.3A88 88 0 0 0 421.3 433.7Z",
+    S :"M428.8 614.3A232 232 0 0 1 251.2 614.3L306.3 481.3A88 88 0 0 0 373.7 481.3Z",
+    SW:"M251.2 614.3A232 232 0 0 1 125.7 488.8L258.7 433.7A88 88 0 0 0 306.3 481.3Z",
+    W :"M125.7 488.8A232 232 0 0 1 125.7 311.2L258.7 366.3A88 88 0 0 0 258.7 433.7Z",
+    NW:"M125.7 311.2A232 232 0 0 1 251.2 185.7L306.3 318.7A88 88 0 0 0 258.7 366.3Z",
+    N :"M251.2 185.7A232 232 0 0 1 428.8 185.7L373.7 318.7A88 88 0 0 0 306.3 318.7Z",
+    NE:"M428.8 185.7A232 232 0 0 1 554.3 311.2L421.3 366.3A88 88 0 0 0 373.7 318.7Z"
+  },
+  /* 文字块锚点 = mid-angle 半径 168 处，4 行 dy = -25 / -8 / +9 / +26 */
+  anchors:{
+    E :[508.0,400.0], SE:[458.8,518.8], S :[340.0,568.0], SW:[221.2,518.8],
+    W :[172.0,400.0], NW:[221.2,281.2], N :[340.0,232.0], NE:[458.8,281.2]
+  },
+  order:["E","SE","S","SW","W","NW","N","NE"]
+};
+
+var TONE   = { ok:"--ok",   good:"--good",   warn:"--warn",   bad:"--bad",   gray:"--gray" };
+var TONEBG = { ok:"--okbg", good:"--goodbg", warn:"--warnbg", bad:"--badbg", gray:"--graybg" };
+var RAINBOW= { ok:"#639922",good:"#1D9E75",  warn:"#BA7517",  bad:"#E24B4A", gray:"#888780" };
+var RING   = { ok:0.16,     good:0.12,       warn:0.12,       bad:0.10,      gray:0.10 };
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function lis(arr, kind){
+  if(!arr || !arr.length) return "";
+  return arr.map(function(x){ return '<li class="'+kind+'">'+esc(x)+'</li>'; }).join("");
+}
+
+/* ============================================================
+   圆心排版：唯一来源（渲染层与 check-panel 共用同一组坐标）
+   圆心只有 r=88，判语那种长句一不小心就出圈、直接盖到扇区字上，
+   所以长行一律交给 hubFitFs 往回收字号，别硬塞。
+   ============================================================ */
+var HUBFIT = { safe: 78, cx: 340, cy: 400 };   /* safe = 圆心内沿(88) 再留 10 单位垫 */
+
+function hubTextW(s, fs){
+  var w = 0, i, ch, c;
+  s = String(s == null ? "" : s);
+  for(i = 0; i < s.length; i++){
+    ch = s.charAt(i); c = s.charCodeAt(i);
+    if((c >= 0x4e00 && c <= 0x9fff) || (c >= 0x3400 && c <= 0x4dbf) ||
+       (c >= 0x3000 && c <= 0x303f) || (c >= 0xff00 && c <= 0xffef)) w += 1;
+    else if(c === 0xb7) w += 0.45;
+    else if(c === 0x2013 || c === 0x2014) w += 0.5;
+    else if(ch === " ") w += 0.28;
+    else if(/[0-9A-Za-z]/.test(ch)) w += 0.55;
+    else w += 0.6;
+  }
+  return w * fs;
+}
+function hubFitFs(t, y, fsMax){
+  var fs = fsMax, em = hubTextW(t, 1), half, dy, allow;
+  while(fs > 7.5){
+    half  = em * fs / 2;
+    dy    = Math.max(Math.abs((y - fs * 0.95) - HUBFIT.cy), Math.abs((y + fs * 0.2) - HUBFIT.cy));
+    allow = Math.sqrt(Math.max(0, HUBFIT.safe * HUBFIT.safe - dy * dy));
+    if(half <= allow - 3) return fs;
+    fs -= 0.5;
+  }
+  return fs;
+}
+/* 六行：日期 / 四柱 / 占时 / 判语 / 卦名 / 首选窗口（长行自动收字号） */
+function hubLayout(){
+  var rows = [
+    { y:356, s:11,   f:"var(--tx2)", w:"",    fit:1, t:CHART.date + (CHART.weekday ? " " + CHART.weekday : "") },
+    { y:372, s:10.5, f:"var(--tx2)", w:"",    fit:1, t:CHART.pillarsShort || CHART.pillars },
+    { y:388, s:10.5, f:"var(--tx2)", w:"",    fit:0, t:"占于 " + CHART.hourPillar },
+    { y:406, s:10,   f:"var(--tx)",  w:"",    fit:1, t:CHART.verdictLine },
+    { y:424, s:12.5, f:"var(--tx)",  w:"500", fit:0, t:CHART.hexagram },
+    { y:442, s:10.5, f:"#639922",    w:"500", fit:1, t:CHART.bestWindow }
+  ];
+  rows.forEach(function(r){ if(r.fit) r.s = hubFitFs(r.t, r.y, r.s); });
+  return rows;
+}
+function hubInk(){
+  return hubLayout().map(function(r){
+    var half = hubTextW(r.t, r.s) / 2;
+    return { tag: r.t, x: HUBFIT.cx - half, y: r.y - r.s * 0.95, w: half * 2, h: r.s * 1.15 };
+  });
+}
+
+/* ---- 标题 ---- */
+document.getElementById("h1").textContent =
+  CHART.date + (CHART.weekday?" "+CHART.weekday:"") + " · " + (CHART.question||"") + "方位盘（八字＋紫微＋奇门＋六爻 合参）";
+document.getElementById("sub").innerHTML =
+  "卦：" + esc(CHART.hexagram) + "　·　四柱：<b>" + esc(CHART.pillars) + "</b>　·　" + esc(CHART.kong) +
+  "<br>用法：鼠标移到任意扇区上看详细内容，点一下钉住；圆心的盘面也能点。底下的时辰条一样可以点。";
+document.getElementById("svgtitle").textContent = CHART.date + " " + (CHART.question||"") + "方位合参盘";
+document.getElementById("tlhead").textContent = CHART.timeBandTitle || "动身时辰 · 三派合参";
+
+/* ---- 扇区 ---- */
+(function(){
+  var out = "";
+  GEO.order.forEach(function(k){
+    var s = SECTORS[k]; if(!s) return;
+    var c = RAINBOW[s.tone] || RAINBOW.gray;
+    var op = (typeof s.ring === "number") ? s.ring : (RING[s.tone] || 0.10);
+    out += '<path class="sector" data-key="'+k+'" d="'+GEO.paths[k]+'" fill="'+c+'" fill-opacity="'+op+'" stroke="'+c+'"/>';
+  });
+  document.getElementById("sectors").innerHTML = out;
+})();
+
+/* ---- 圆内文字（8 × 4 行） ---- */
+(function(){
+  var out = "";
+  GEO.order.forEach(function(k){
+    var s = SECTORS[k]; if(!s || !s.label) return;
+    var a = GEO.anchors[k], c = RAINBOW[s.tone] || RAINBOW.gray;
+    var ys = [a[1]-25, a[1]-8, a[1]+9, a[1]+26];
+    out += '<text x="'+a[0]+'" y="'+ys[0]+'" font-size="13" font-weight="500" fill="'+c+'">'+esc(s.label[0])+'</text>';
+    out += '<text x="'+a[0]+'" y="'+ys[1]+'" font-size="11.5" font-weight="500" fill="'+c+'">'+esc(s.label[1])+'</text>';
+    out += '<text x="'+a[0]+'" y="'+ys[2]+'" font-size="11.5" fill="var(--tx)">'+esc(s.label[2])+'</text>';
+    out += '<text x="'+a[0]+'" y="'+ys[3]+'" font-size="11.5" fill="var(--tx2)">'+esc(s.label[3])+'</text>';
+  });
+  document.getElementById("labels").innerHTML = out;
+})();
+
+/* ---- 圆心六行（坐标全部来自 hubLayout，别在这里另写） ---- */
+(function(){
+  document.getElementById("hubtext").innerHTML = hubLayout().map(function(r){
+    return '<text x="'+HUBFIT.cx+'" y="'+r.y+'" font-size="'+r.s+'"'+(r.w?' font-weight="'+r.w+'"':'')+' fill="'+r.f+'">'+esc(r.t)+'</text>';
+  }).join("");
+})();
+
+/* ---- 右侧详情面板 ---- */
+function renderDetail(d, tone){
+  var el = document.getElementById("panel");
+  if(!d){ el.innerHTML = '<p class="pmeta">把鼠标移到左边圆盘上的任意扇区。</p>'; return; }
+  var c = "var(" + (TONE[tone]||TONE.gray) + ")", bg = "var(" + (TONEBG[tone]||TONEBG.gray) + ")";
+  var h = '<h2 class="pname">'+esc(d.name)+'</h2>'+
+          '<p class="pmeta">'+esc(d.meta)+'</p>'+
+          '<span class="tag" style="background:'+bg+';color:'+c+'">'+esc(d.tag)+'</span>'+
+          '<p class="verdict">'+esc(d.verdict)+'</p>';
+  if(d.good && d.good.length)  h += '<div class="sec"><h3>适宜做什么</h3><ul>'+lis(d.good,"g")+'</ul></div>';
+  if(d.bad  && d.bad.length)   h += '<div class="sec"><h3>不适宜做什么</h3><ul>'+lis(d.bad,"b")+'</ul></div>';
+  if(d.time)  h += '<div class="sec"><h3>最佳时辰</h3><ul><li class="n">'+esc(d.time)+'</li></ul></div>';
+  if(d.place) h += '<div class="sec"><h3>去什么类型的地方</h3><ul><li class="n">'+esc(d.place)+'</li></ul></div>';
+  if(d.nature)h += '<div class="sec"><h3>这一格的性质</h3><ul><li class="n">'+esc(d.nature)+'</li></ul></div>';
+  if(d.warn)  h += '<div class="sec"><h3>要防什么</h3><ul><li class="b">'+esc(d.warn)+'</li></ul></div>';
+  if(d.evi && d.evi.length)
+    h += '<div class="sec"><h3>命理依据</h3><div class="evi">'+d.evi.map(function(x){return '<div>'+esc(x)+'</div>';}).join("")+'</div></div>';
+  el.innerHTML = h;
+}
+
+function renderTime(t){
+  var el = document.getElementById("panel");
+  var c = "var(" + (TONE[t.tone]||TONE.gray) + ")", bg = "var(" + (TONEBG[t.tone]||TONEBG.gray) + ")";
+  el.innerHTML =
+    '<h2 class="pname">动身窗口 · '+esc(t.time)+'</h2>'+
+    '<p class="pmeta">三派合参（六爻 / 奇门 / 紫微流时）</p>'+
+    '<span class="tag" style="background:'+bg+';color:'+c+'">'+esc(t.word)+'</span>'+
+    '<p class="verdict">'+esc(t.take)+'</p>'+
+    '<div class="sec"><h3>今天完整的时间线</h3><ul>'+
+      TIME.map(function(x){ return '<li class="'+(x.key===t.key?"g":"n")+'">'+esc(x.time)+'　'+esc(x.word)+'</li>'; }).join("")+
+    '</ul></div>';
+}
+
+var pinned = null;
+function clearActive(){
+  document.querySelectorAll(".sector").forEach(function(p){ p.classList.remove("active","dim"); });
+  document.querySelectorAll(".tlcard").forEach(function(p){ p.classList.remove("active"); });
+}
+
+document.querySelectorAll(".sector").forEach(function(p){
+  var k = p.getAttribute("data-key");
+  p.addEventListener("mouseenter", function(){
+    if(pinned) return;
+    document.querySelectorAll(".sector").forEach(function(q){ if(q!==p) q.classList.add("dim"); });
+    renderDetail(SECTORS[k].detail, SECTORS[k].tone);
+  });
+  p.addEventListener("mouseleave", function(){
+    if(pinned) return;
+    document.querySelectorAll(".sector").forEach(function(q){ q.classList.remove("dim"); });
+    if(pinned && SECTORS[pinned]) renderDetail(SECTORS[pinned].detail, SECTORS[pinned].tone);
+    else renderDetail(HUB.detail, HUB.tone);
+  });
+  p.addEventListener("click", function(){
+    if(pinned === k){ pinned = null; clearActive(); renderDetail(HUB.detail, HUB.tone); return; }
+    pinned = k; clearActive(); p.classList.add("active");
+    renderDetail(SECTORS[k].detail, SECTORS[k].tone);
+  });
+});
+
+document.getElementById("hubcircle").addEventListener("click", function(){
+  pinned = null; clearActive(); renderDetail(HUB.detail, HUB.tone);
+});
+document.getElementById("hubtext").addEventListener("click", function(){
+  pinned = null; clearActive(); renderDetail(HUB.detail, HUB.tone);
+});
+
+/* ---- 底部时辰带 ---- */
+(function(){
+  var grid = document.getElementById("tlgrid");
+  grid.innerHTML = TIME.map(function(t){
+    var c = "var(" + (TONE[t.tone]||TONE.gray) + ")";
+    var note = t.take.length > 26 ? t.take.slice(0,26) + "…" : t.take;
+    return '<div class="tlcard" data-key="'+t.key+'">'+
+      '<div class="tltime">'+esc(t.time)+'</div>'+
+      '<div class="tlword" style="color:'+c+'">'+esc(t.word)+'</div>'+
+      '<div class="tlnote">'+esc(note)+'</div>'+
+    '</div>';
+  }).join("");
+  grid.querySelectorAll(".tlcard").forEach(function(card){
+    var k = card.getAttribute("data-key");
+    var t = TIME.filter(function(x){ return x.key===k; })[0];
+    card.addEventListener("mouseenter", function(){ if(!pinned) renderTime(t); });
+    card.addEventListener("click", function(){
+      pinned = null; clearActive(); card.classList.add("active"); renderTime(t);
+    });
+  });
+})();
+
+renderDetail(HUB.detail, HUB.tone);
+</script>
+</body>
+</html>

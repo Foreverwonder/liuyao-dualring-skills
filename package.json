@@ -1,0 +1,39 @@
+{
+  "name": "liuyao-dualring-skills",
+  "version": "1.0.0",
+  "description": "Multi-school Chinese divination (LiuYao / BaZi / ZiWei / QiMen) AI Agent Skill Suite with deterministic computation tools and an interactive zero-build SVG dual-ring dashboard.",
+  "license": "MIT",
+  "author": "Foreverwonder",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Foreverwonder/liuyao-dualring-skills.git"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-agent",
+    "liuyao",
+    "bazi",
+    "ziwei-doushu",
+    "qimen-dunjia",
+    "divination",
+    "chinese-metaphysics",
+    "dual-ring",
+    "interactive-svg"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "paipan": "node skills/sihe-paipan/scripts/sihe.mjs",
+    "qigua": "node skills/meiri-suangua/tools/qigua.mjs",
+    "facts": "node skills/meiri-suangua/tools/hour-facts.cjs",
+    "ziwei": "node skills/meiri-suangua/tools/ziwei-hourly.cjs",
+    "build-panel": "node skills/meiri-suangua/tools/build-panel.mjs",
+    "check-panel": "node skills/meiri-suangua/tools/check-panel.mjs"
+  },
+  "dependencies": {
+    "iztro": "^2.5.8",
+    "mingyu-core": "^0.1.23",
+    "taibu-core": "^3.5.0"
+  }
+}
