@@ -1,13 +1,20 @@
+<p align="center">
+  <img src="docs/banner.svg" width="100%" alt="liuyao-dualring-skills banner"/>
+</p>
+
 # liuyao-dualring-skills
 
 > **多流派六爻与四派合参 AI Agent 技能套件 ＋ 零依赖交互式双圆盘看板**
 >
 > *Multi-School Chinese Divination (LiuYao · BaZi · ZiWei · QiMen) AI Agent Skill Suite with Deterministic CLI Engines & Self-Contained Interactive SVG Dual-Ring Dashboard.*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg)](package.json)
-[![Skills](https://img.shields.io/badge/Agent%20Skills-6-orange.svg)](#技能矩阵6-skills)
-[![Dashboard](https://img.shields.io/badge/UI-Zero--Build%20HTML%20SVG-teal.svg)](examples/sample-dual-panel.html)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-22d3ee?style=flat-square&logo=github)](https://foreverwonder.github.io/liuyao-dualring-skills/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg?style=flat-square)](package.json)
+[![Skills](https://img.shields.io/badge/Agent%20Skills-6-orange.svg?style=flat-square)](#技能矩阵6-skills)
+[![Dashboard](https://img.shields.io/badge/UI-Zero--Build%20HTML%20SVG-teal.svg?style=flat-square)](examples/sample-dual-panel.html)
+
+👉 **[点击在线体验交互式双环合参盘（Live Interactive Demo）](https://foreverwonder.github.io/liuyao-dualring-skills/)** — 桌面端悬浮/点击单格体验四派分歧裁决，手机端自动切换抽屉视图，离线双击 [`examples/sample-dual-panel.html`](examples/sample-dual-panel.html) 同样可打开。
 
 ---
 
