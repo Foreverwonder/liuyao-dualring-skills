@@ -11,10 +11,10 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-22d3ee?style=flat-square&logo=github)](https://foreverwonder.github.io/liuyao-dualring-skills/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg?style=flat-square)](package.json)
-[![Skills](https://img.shields.io/badge/Agent%20Skills-6-orange.svg?style=flat-square)](#技能矩阵6-skills)
-[![Dashboard](https://img.shields.io/badge/UI-Zero--Build%20HTML%20SVG-teal.svg?style=flat-square)](examples/sample-dual-panel.html)
+[![Skills](https://img.shields.io/badge/Agent%20Skills-7-orange.svg?style=flat-square)](#技能矩阵7-skills)
+[![Dashboard](https://img.shields.io/badge/UI-Zero--Build%20HTML%20SVG-teal.svg?style=flat-square)](examples/live-dualring-demo.html)
 
-👉 **[点击在线体验交互式双环合参盘（Live Interactive Demo）](https://foreverwonder.github.io/liuyao-dualring-skills/)** — 桌面端悬浮/点击单格体验四派分歧裁决，手机端自动切换抽屉视图，离线双击 [`examples/sample-dual-panel.html`](examples/sample-dual-panel.html) 同样可打开。
+👉 **[点击在线体验 v2 实时双环活盘（Live Interactive Demo）](https://foreverwonder.github.io/liuyao-dualring-skills/)** — 无需预生成、打开即实时排盘 **1900–2100 年**，内置 **6 大生活场景**、**此刻实时 / 全天综合切换**、**真随机六爻起卦＋大白话直断**、**本地复盘本**与**自定义 AI 问答**；离线双击 [`examples/live-dualring-demo.html`](examples/live-dualring-demo.html) 同样可用（经典 v1 静态单日视图仍保留于 [`docs/classic-demo.html`](docs/classic-demo.html)）。
 
 ---
 
@@ -37,26 +37,27 @@
 
 ## 演示图（Live Visual Showcase）
 
-双击 [examples/sample-dual-panel.html](examples/sample-dual-panel.html) 即可离线体验（**零依赖、零构建、不联网**）：
+> **🆕 v2 实时六场景双环活盘（`live/` → `docs/index.html`，单文件仅 299.7 KB）** — 双击 [`examples/live-dualring-demo.html`](examples/live-dualring-demo.html) 即可离线体验（**零依赖、零构建、不联网**）：
 
-![双环合盘 - 桌面浅色态](docs/demo-dual-light.png)
+![v2 实时双环活盘 - 找桃花找乐子（桌面浅色）](docs/demo-live-desktop-light.png)
 
-![双环合盘 - 桌面深色态](docs/demo-dual-dark.png)
+![v2 实时双环活盘 - 今日总览（桌面深色）](docs/demo-live-desktop-dark.png)
 
 <details>
-<summary><b>展开查看：单格高亮＋四派分歧裁决 · 手机抽屉态 · 单环方位盘 / 时辰盘</b></summary>
+<summary><b>展开查看：v2 六爻起卦大白话直断 · 手机端（390×844） · 经典 v1 静态视图</b></summary>
 
-### 悬停/点击单格：仅亮一格，四派观点并列不合并（分歧单独标注）
+### 六爻真随机起卦：大白话直断置顶，专业纳甲表折叠收好，支持一键放到圆心
+![v2 六爻起卦弹窗](docs/demo-live-liuyao.png)
+
+### 手机端（390×844）：零横向溢出、圆盘完整居中露出、底部可升降抽屉
+![v2 手机端盘面](docs/demo-live-mobile.png)
+
+### 经典 v1 静态单日视图（`examples/sample-dual-panel.html` / `docs/classic-demo.html`）
+![双环合盘 - 桌面浅色态](docs/demo-dual-light.png)
+
 ![单格详情与四派分歧裁决](docs/demo-sector-detail.png)
 
-### 手机端（390×844）：自动切换简版标注＋底部可升降抽屉
 ![手机端盘面与抽屉](docs/demo-mobile.png)
-
-### 单环方位盘（8 扇区）
-![单环方位盘](docs/demo-single-direction.png)
-
-### 单环十二时辰择时盘（12 扇区）
-![单环十二时辰盘](docs/demo-single-shichen.png)
 
 </details>
 
@@ -94,10 +95,11 @@
 
 ---
 
-## 技能矩阵（6 Skills）
+## 技能矩阵（7 Skills）
 
 | Skill | 定位 | 核心入口 / 文档 |
 |---|---|---|
+| [`live-dualring`](skills/live-dualring/SKILL.md) | **🆕 零依赖实时六场景双环活盘**（1900–2100 实时算盘 ＋ 真随机六爻大白话 ＋ 复盘本 ＋ 可接任意 OpenAI 兼容 AI） | `npm run build-live` / `live/` |
 | [`sihe-paipan`](skills/sihe-paipan/SKILL.md) | 四流派合一确定性排盘引擎（八字 `mingyu-core` + 紫微 `iztro` + 奇门/六爻 `taibu-core`） | `node skills/sihe-paipan/scripts/sihe.mjs` |
 | [`liuyao-jiepan`](skills/liuyao-jiepan/SKILL.md) | 纳甲六爻问事核心断法规范（摆盘核盘→用神→世应→旺衰→动变→空亡→六神→神煞） | `skills/liuyao-jiepan/SKILL.md` |
 | [`wenshi-hecan`](skills/wenshi-hecan/SKILL.md) | 日常问事四派合参总入口（路由→摆六样盘→独立出论→对齐矩阵→分歧裁决） | `skills/wenshi-hecan/SKILL.md` |
@@ -124,7 +126,12 @@ npm install
 ### 2. 常用 CLI 命令
 
 ```bash
-# 四盘齐排（示例为虚构生辰 1990-06-15 12:00）
+# 🆕 v2 实时六场景双环活盘（无需 npm install，纯离线零依赖）
+npm run build-live      # 打包到 docs/index.html 与 examples/live-dualring-demo.html
+npm run test-live       # 核心引擎回归（历法/十天干方位神/冬夏至分钟换遁/反吟/六爻）
+npm run test-live-365   # 365 天 × 6 场景公平性与零矛盾审计
+
+# 经典 v1 四盘齐排（示例为虚构生辰 1990-06-15 12:00）
 npm run paipan -- "1990-06-15 12:00" female --json
 
 # 单排某日奇门盘 / 六爻时间起卦

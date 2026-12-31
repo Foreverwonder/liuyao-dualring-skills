@@ -29,7 +29,10 @@
     "facts": "node skills/meiri-suangua/tools/hour-facts.cjs",
     "ziwei": "node skills/meiri-suangua/tools/ziwei-hourly.cjs",
     "build-panel": "node skills/meiri-suangua/tools/build-panel.mjs",
-    "check-panel": "node skills/meiri-suangua/tools/check-panel.mjs"
+    "check-panel": "node skills/meiri-suangua/tools/check-panel.mjs",
+    "build-live": "node live/build.mjs",
+    "test-live": "node live/test-engines.mjs",
+    "test-live-365": "node live/test-365.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.8",

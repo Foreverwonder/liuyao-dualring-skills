@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf7">
+<title>双环活盘 · 六场景实时择时与六爻问答</title>
+</head>
+<body>
+<div id="daybar">
+  <button id="dbPrev" type="button" aria-label="前一天">‹ 前一天</button>
+  <span id="dbDate"></span>
+  <button id="dbPick" type="button" title="选择任意日期 (1900-2100)">选日期</button>
+  <button id="dbNext" type="button" aria-label="后一天">后一天 ›</button>
+  <button id="dbToday" type="button">回到今天</button>
+  <span class="tb-sp"></span>
+  <div class="tb-tools">
+    <button id="btnAskMobile" class="tb-btn ask-mob" type="button">问 AI</button>
+    <button id="btnLiuyao" class="tb-btn accent" type="button">起一卦</button>
+    <button id="btnLedger" class="tb-btn" type="button">复盘本</button>
+    <button id="btnProfile" class="tb-btn" type="button">命盘</button>
+    <button id="help" type="button">怎么看</button>
+  </div>
+</div>
+
+<div id="scenebar" role="toolbar" aria-label="场景与模式">
+  <div class="sc-scroll" id="scPills"></div>
+  <div class="sc-right">
+    <button id="hexBadge" class="hex-badge" type="button" hidden title="点击查看当前六爻卦">已挂卦</button>
+    <div class="seg" role="group" aria-label="盘面模式">
+      <button id="modeNow" type="button">此刻实时</button>
+      <button id="modeAll" type="button" class="active">全天综合</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="hd">
+    <div class="hd-date" id="h1"></div>
+    <div class="hd-meta" id="sub"></div>
+    <div class="hd-note" id="hdnote"></div>
+  </header>
+
+  <main class="main">
+    <section class="card disc">
+      <button id="hubToggleBtn" class="disc-hub-toggle" type="button" hidden>看卦象</button>
+      <svg role="img" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
+        <title id="svgtitle">双环活盘 · 实时合参盘</title>
+        <desc id="svgdesc">外环八方位，内环十二时辰，共用圆心。可切换六大场景与此刻实时/全天综合模式。</desc>
+        <defs>
+          <radialGradient id="hubFill" cx="50%" cy="40%" r="74%">
+            <stop offset="0%" stop-color="var(--bg2)" stop-opacity="1"/>
+            <stop offset="100%" stop-color="var(--bg3)" stop-opacity="1"/>
+          </radialGradient>
+          <filter id="hubShadow" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="2" stdDeviation="7" flood-color="#000" flood-opacity="0.09"/>
+          </filter>
+        </defs>
+        <g id="dirrot">
+          <g id="ticks24" stroke="var(--bd2)" stroke-width="0.6"></g>
+          <g id="ticks8" stroke="var(--tx3)" stroke-width="0.9"></g>
+          <g id="halo" fill="none" pointer-events="none"></g>
+          <g id="dirring" stroke-width="0.6"></g>
+          <g id="dirarc" fill="none" stroke-linecap="butt" stroke-width="3.5"></g>
+          <g id="dirlabels" dominant-baseline="central" text-anchor="middle"></g>
+        </g>
+        <g id="hourac" fill="none" stroke-linecap="butt" stroke-width="3"></g>
+        <g id="hourring" stroke-width="0.6"></g>
+        <circle cx="450" cy="450" r="420" fill="none" stroke="var(--bd2)" stroke-width="0.8"/>
+        <circle cx="450" cy="450" r="296" fill="none" stroke="var(--bd2)" stroke-width="0.8"/>
+        <circle cx="450" cy="450" r="294" fill="none" stroke="var(--bd2)" stroke-width="0.8"/>
+        <circle cx="450" cy="450" r="194" fill="none" stroke="var(--bd2)" stroke-width="0.8"/>
+        <circle cx="450" cy="450" r="186" fill="url(#hubFill)" filter="url(#hubShadow)" stroke="var(--bd2)" stroke-width="0.8"/>
+        <circle cx="450" cy="450" r="179" fill="none" stroke="var(--bd)" stroke-width="0.5"/>
+        <circle cx="450" cy="450" r="170" fill="none" stroke="var(--bd)" stroke-dasharray="2 6" stroke-width="0.5"/>
+        <g id="nowmark" pointer-events="none"></g>
+        <g id="hourlabels" dominant-baseline="central" text-anchor="middle"></g>
+        <g id="hubtext" dominant-baseline="central" pointer-events="none" text-anchor="middle"></g>
+        <circle id="hubcircle" class="hublink" cx="450" cy="450" r="186" fill="transparent"/>
+      </svg>
+    </section>
+    <section class="card det" id="panel"></section>
+  </main>
+
+  <section class="tl">
+    <div class="tl-headrow">
+      <h2 id="tlhead">照着这几张卡排就行</h2>
+      <div class="tlsub" id="tlsub">方位和时辰已按当前场景配好，点一下就能高亮</div>
+    </div>
+    <div class="tlgrid" id="tlgrid"></div>
+  </section>
+
+  <div class="status">
+    <div class="legend">
+      <span><i class="dot" style="background:#2E8170"></i>首选</span>
+      <span><i class="dot" style="background:#7D8B3A"></i>可用</span>
+      <span><i class="dot" style="background:#B0813C"></i>留意</span>
+      <span><i class="dot" style="background:#A8443C"></i>缓一缓</span>
+      <span><i class="dot" style="background:#87897F"></i>落空</span>
+    </div>
+    <div id="foot"></div>
+  </div>
+</div>
+
+<!-- 帮助弹窗 -->
+<div id="helpbox" class="modal-mask" hidden>
+  <div class="modal-box hb">
+    <div class="modal-hd">
+      <h3>怎么看这个活盘</h3>
+      <button class="modal-x" data-close="helpbox" type="button">×</button>
+    </div>
+    <div class="modal-bd">
+      <p class="hbl">现在不是写死的 365 天静态数据，而是本地实时计算：<b>1900–2100 任意一天</b>都能秒排奇门 12 局、八字神煞、黄历与紫微旁证。</p>
+      <p class="hk1">外环管<em>去哪</em>，内环管<em>什么时候</em>。</p>
+      <p class="hk2">上方切场景（找桃花/找钱/跑步/安全/旺自己/总览）；右边切「此刻实时」或「全天综合」。</p>
+      <div class="hgrid">
+        <div class="hg" style="--hc:var(--good);--hbg:var(--goodbg)"><b>首选</b><span>场景最对味，门实神旺，重事放这里</span></div>
+        <div class="hg" style="--hc:var(--ok);--hbg:var(--okbg)"><b>可用</b><span>正常好使，办完事见好就收</span></div>
+        <div class="hg" style="--hc:var(--warn);--hbg:var(--warnbg)"><b>留意</b><span>有点小磕绊或时旬空，只办轻事</span></div>
+        <div class="hg" style="--hc:var(--bad);--hbg:var(--badbg)"><b>缓一缓</b><span>不是封路，是别在这押重注、别硬刚</span></div>
+      </div>
+      <p class="hnote">六爻遵守「原盘锁定」：同一件事起一卦就先照着看，别连着换问法重摇。去复盘本记下真实结果，看哪一派对你最准。</p>
+    </div>
+    <div class="modal-ft"><button class="btn primary full" data-close="helpbox" type="button">知道了</button></div>
+  </div>
+</div>
+
+<!-- 起一卦 Modal -->
+<div id="lyModal" class="modal-mask" hidden>
+  <div class="modal-box lg">
+    <div class="modal-hd">
+      <h3>六爻起卦 · 原盘锁定</h3>
+      <button class="modal-x" data-close="lyModal" type="button">×</button>
+    </div>
+    <div class="modal-bd" id="lyBody"></div>
+  </div>
+</div>
+
+<!-- 复盘本 Modal -->
+<div id="ledgerModal" class="modal-mask" hidden>
+  <div class="modal-box lg">
+    <div class="modal-hd">
+      <h3>复盘本 · 个人命中率账本</h3>
+      <button class="modal-x" data-close="ledgerModal" type="button">×</button>
+    </div>
+    <div class="modal-bd" id="ledgerBody"></div>
+  </div>
+</div>
+
+<!-- 命盘 & AI 设置 Modal -->
+<div id="profileModal" class="modal-mask" hidden>
+  <div class="modal-box lg">
+    <div class="modal-hd">
+      <h3>本命盘 · 紫微与 AI 接口</h3>
+      <button class="modal-x" data-close="profileModal" type="button">×</button>
+    </div>
+    <div class="modal-bd" id="profileBody"></div>
+  </div>
+</div>
+
+<!-- 自绘日历 1900-2100 -->
+<div id="dcalWrap" hidden>
+  <div id="dcal"></div>
+</div>
+
+<!-- AI 问答挂件 -->
+<div id="qai-root">
+  <button class="qai-fab" id="qaiFab" type="button" aria-label="问这一天的盘">问</button>
+  <section class="qai-panel" id="qaiPanel" data-open="0" aria-label="AI 问答">
+    <div class="qai-hd">
+      <div class="tt">
+        <div class="t" id="qaiTitle">问此刻活盘</div>
+        <div class="s" id="qaiSub">—</div>
+      </div>
+      <div class="sp"></div>
+      <span class="mdl" id="qaiModel">离线直解</span>
+      <button class="qai-ib" id="qaiClear" type="button" title="清空本日对话">清</button>
+      <button class="qai-ib" id="qaiClose" type="button" title="收起">×</button>
+    </div>
+    <div class="qai-bwrap">
+      <div class="qai-body" id="qaiBody"><div class="qai-list" id="qaiList"></div></div>
+      <button class="qai-jump" id="qaiJump" type="button" aria-label="看最新">↓ 看最新</button>
+    </div>
+    <div class="qai-ft">
+      <div class="qai-att" id="qaiAtt" hidden></div>
+      <div class="qai-in">
+        <button class="qai-add" id="qaiImg" type="button" title="加图片" aria-label="加图片">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="M3.8 16.8l4.5-4.1a1.7 1.7 0 0 1 2.2 0l4.2 3.8"/><path d="M13.4 14.1l1.6-1.4a1.7 1.7 0 0 1 2.2 0l3 2.6"/></svg>
+        </button>
+        <textarea id="qaiInput" rows="1" placeholder="直接问去哪、几点、这一卦怎么看…"></textarea>
+        <button id="qaiSend" type="button">发</button>
+      </div>
+      <input type="file" id="qaiFile" accept="image/*" multiple hidden>
+      <div class="qai-tip" id="qaiTip"></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
